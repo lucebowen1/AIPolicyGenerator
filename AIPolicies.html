@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Policy Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 300;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .top-bar {
+            background: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .top-bar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            height: 40px;
+            width: auto;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #36BCE6 0%, #282E5F 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(40, 46, 95, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .progress-bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #36BCE6, #4578BB);
+            height: 100%;
+            width: 20%;
+            transition: width 0.3s ease;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            transition: transform 0.2s;
+        }
+        
+        .section-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #282E5F;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        
+        .section-number {
+            background: #4578BB;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #282E5F;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 300;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #36BCE6;
+        }
+        
+        .input-field.error {
+            border-color: #e53e3e;
+            background-color: #fef5f5;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            font-size: 0.9em;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .color-input {
+            width: 60px;
+            height: 40px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .file-upload input[type=file] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border: 2px dashed #cbd5e0;
+            border-radius: 6px;
+            background: #f7fafc;
+            transition: all 0.2s;
+        }
+        
+        .file-upload:hover .file-upload-label {
+            border-color: #36BCE6;
+            background: #f0fbff;
+        }
+        
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .option-card {
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .option-card:hover {
+            border-color: #36BCE6;
+            background: #f9fafb;
+        }
+        
+        .option-card.selected {
+            border-color: #4578BB;
+            background: #f0f7ff;
+        }
+        
+        .option-card h4 {
+            color: #282E5F;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .option-card p {
+            color: #718096;
+            font-size: 0.9em;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .checkbox-item:hover {
+            background: #f9fafb;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Manrope', sans-serif;
+        }
+        
+        .btn-primary {
+            background: #189FC9;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(24, 159, 201, 0.3);
+            background: #1590b5;
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #282E5F;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+        
+        .preview-section {
+            position: fixed;
+            right: -450px; /* Increased width */
+            top: 0;
+            width: 450px; /* Increased width */
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .preview-section.active {
+            right: 0;
+        }
+        
+        .preview-header {
+            padding: 20px;
+            background: #f7fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        
+        .preview-header-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            line-height: 1;
+            color: #718096;
+            padding: 0 5px;
+        }
+        .close-btn:hover {
+            color: #282E5F;
+        }
+
+        .preview-content {
+            padding: 20px;
+        }
+        
+        .preview-toggle {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: #E72685;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(231, 38, 133, 0.3);
+            transition: all 0.2s;
+            z-index: 1001;
+        }
+        
+        .preview-toggle:hover {
+            transform: scale(1.1);
+            background: #d11f76;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar with Logo -->
+    <div class="top-bar">
+        <div class="top-bar-content">
+            <div style="font-size: 18px; font-weight: 600; color: #282E5F;">FE Tech</div>
+            <div style="font-size: 14px; color: #718096;">AI Policy Generator</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>AI Policy Generator</h1>
+            <p>Create a customised AI policy for your institution in minutes</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+        
+        <!-- Step 1: Brand Customization -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <span class="section-number">1</span>
+                Policy Customisation
+            </h2>
+            
+            <div class="input-group">
+                <label class="input-label">Institution Name *</label>
+                <input type="text" class="input-field" id="institutionName" placeholder="Enter your institution name" required>
+                <div class="error-message" id="institutionNameError">Please enter your institution name</div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">Institution Logo</label>
+                <div class="file-upload">
+                    <input type="file" accept="image/*" id="logoUpload">
+                    <div class="file-upload-label" id="logoUploadLabel">
+                        <div>
+                            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 15V25M15 20H25" stroke="#718096" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="20" cy="20" r="18" stroke="#718096" stroke-width="2"/>
+                            </svg>
+                            <p>Click to upload logo or drag and drop</p>
+                            <p style="font-size: 0.8em; color: #718096;">PNG, JPG up to 10MB</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">Brand Colours</label>
+                <div class="color-input-wrapper">
+                    <div>
+                        <p style="font-size: 0.9em; margin-bottom: 5px;">Primary Colour</p>
+                        <input type="color" class="color-input" id="primaryColor" value="#36BCE6">
+                    </div>
+                    <div>
+                        <p style="font-size: 0.9em; margin-bottom: 5px;">Secondary Colour</p>
+                        <input type="color" class="color-input" id="secondaryColor" value="#4578BB">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 2: Institution Type -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <span class="section-number">2</span>
+                Institution Type & Focus
+            </h2>
+            
+            <label class="input-label">Select your institution type:</label>
+            <div class="option-grid">
+                <div class="option-card selected">
+                    <h4>Further Education College</h4>
+                    <p>For FE colleges with diverse vocational and academic programs</p>
+                </div>
+                <div class="option-card">
+                    <h4>Higher Education Institution</h4>
+                    <p>For universities and HE providers</p>
+                </div>
+                <div class="option-card">
+                    <h4>Training Provider</h4>
+                    <p>For specialised training organisations</p>
+                </div>
+                <div class="option-card">
+                    <h4>Adult Education Centre</h4>
+                    <p>For adult and community learning providers</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 3: Policy Components -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <span class="section-number">3</span>
+                Policy Components
+            </h2>
+            
+            <label class="input-label">Select which sections to include:</label>
+            <div class="checkbox-group">
+                <label class="checkbox-item">
+                    <input type="checkbox" checked value="Introduction to AI in Education">
+                    <span>Introduction to AI in Education</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" checked value="Benefits and Opportunities">
+                    <span>Benefits and Opportunities</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" checked value="Risks and Challenges">
+                    <span>Risks and Challenges</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" checked value="Inclusivity and Accessibility">
+                    <span>Inclusivity and Accessibility</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" checked value="Prompt Engineering Guide">
+                    <span>Prompt Engineering Guide</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" checked value="Implementation Guidelines">
+                    <span>Implementation Guidelines</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" checked value="Assessment and Referencing">
+                    <span>Assessment and Referencing</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" value="Staff Training Resources">
+                    <span>Staff Training Resources</span>
+                </label>
+            </div>
+        </div>
+        
+        <!-- Step 4: Tool-Specific Guidance -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <span class="section-number">4</span>
+                Tool-Specific Guidance
+            </h2>
+            <label class="input-label">Select which tool guidance to include:</label>
+            <div class="checkbox-group">
+                 <label class="checkbox-item">
+                    <input type="checkbox" checked value="Large Language Models (e.g., ChatGPT, Claude, Gemini)">
+                    <span>Large Language Models (e.g., ChatGPT, Claude, Gemini)</span>
+                </label>
+                 <label class="checkbox-item">
+                    <input type="checkbox" checked value="Educational AI Platforms">
+                    <span>Educational AI Platforms</span>
+                </label>
+                 <label class="checkbox-item">
+                    <input type="checkbox" checked value="AI-Powered Research Tools">
+                    <span>AI-Powered Research Tools</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Step 5: Detail Level -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <span class="section-number">5</span>
+                Detail Level & Examples
+            </h2>
+            
+            <label class="input-label">Choose the level of detail:</label>
+            <div class="option-grid">
+                <div class="option-card">
+                    <h4>Essential</h4>
+                    <p>Core policies and guidelines only. Best for quick implementation.</p>
+                </div>
+                <div class="option-card selected">
+                    <h4>Comprehensive</h4>
+                    <p>Detailed guidance with examples. Recommended for most institutions.</p>
+                </div>
+                <div class="option-card">
+                    <h4>Advanced</h4>
+                    <p>In-depth coverage with technical details and extensive examples.</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <label class="input-label">Subject-specific examples:</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Health & Social Care</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox">
+                        <span>Business & Administration</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox">
+                        <span>Engineering & Construction</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked>
+                        <span>Digital & IT</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox">
+                        <span>Creative Arts & Media</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="btn btn-secondary" onclick="previousStep()">← Previous</button>
+            <button class="btn btn-primary" onclick="generatePolicy()">
+                Generate Policy
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M5 12h14m-7-7l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Preview Toggle -->
+    <div class="preview-toggle" onclick="togglePreview()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+    </div>
+    
+    <!-- Preview Panel -->
+    <div class="preview-section" id="previewPanel">
+        <div class="preview-header">
+            <h3>Policy Preview</h3>
+            <div class="preview-header-buttons">
+                <button id="downloadBtn" class="btn btn-secondary btn-small">Download</button>
+                <button onclick="togglePreview()" class="close-btn">×</button>
+            </div>
+        </div>
+        <div class="preview-content" id="previewContent">
+            <p style="color: #718096; text-align: center; padding: 40px;">
+                Configure your options to see a live preview of your AI policy.
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Form data storage
+        let formData = {
+            institutionName: '',
+            institutionType: 'Further Education College',
+            policyComponents: [],
+            toolGuidance: [],
+            detailLevel: 'Comprehensive',
+            subjectExamples: [],
+            primaryColor: '#36BCE6',
+            secondaryColor: '#4578BB'
+        };
+        
+        let logoURL = null;
+
+        // Simple preview toggle
+        function togglePreview() {
+            document.getElementById('previewPanel').classList.toggle('active');
+        }
+        
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            const institutionName = document.getElementById('institutionName');
+            const institutionNameError = document.getElementById('institutionNameError');
+            
+            if (!institutionName.value.trim()) {
+                institutionName.classList.add('error');
+                institutionNameError.classList.add('show');
+                isValid = false;
+            } else {
+                institutionName.classList.remove('error');
+                institutionNameError.classList.remove('show');
+            }
+            return isValid;
+        }
+        
+        // Collect form data and update preview
+        function updatePreview() {
+            // Replaced validateForm() with a simple check to not trigger UI changes on every keystroke
+            if (!document.getElementById('institutionName').value.trim()) {
+                 document.getElementById('previewContent').innerHTML = `<p style="color: #e53e3e; text-align: center; padding: 40px;">Please enter an institution name to see the preview.</p>`;
+                return;
+            }
+            
+            collectFormData();
+            const policyContent = generatePolicyContent();
+            document.getElementById('previewContent').innerHTML = policyContent;
+        }
+        
+        // Collect form data from inputs
+        function collectFormData() {
+            formData.institutionName = document.getElementById('institutionName').value.trim();
+            formData.primaryColor = document.getElementById('primaryColor').value;
+            formData.secondaryColor = document.getElementById('secondaryColor').value;
+
+            const selectedType = document.querySelector('#step-2-institution-type .option-card.selected');
+            if (selectedType) {
+                formData.institutionType = selectedType.querySelector('h4').textContent;
+            }
+            
+            formData.policyComponents = [];
+            document.querySelectorAll('#step-3-policy-components input[type="checkbox"]:checked').forEach(checkbox => {
+                formData.policyComponents.push(checkbox.value);
+            });
+            
+            formData.toolGuidance = [];
+            document.querySelectorAll('#step-4-tool-guidance input[type="checkbox"]:checked').forEach(checkbox => {
+                formData.toolGuidance.push(checkbox.value);
+            });
+
+            const selectedDetail = document.querySelector('#step-5-detail-level .option-card.selected');
+            if (selectedDetail) {
+                formData.detailLevel = selectedDetail.querySelector('h4').textContent;
+            }
+            
+            formData.subjectExamples = [];
+            document.querySelectorAll('#step-5-subjects input[type="checkbox"]:checked').forEach(checkbox => {
+                const label = checkbox.nextElementSibling.textContent;
+                formData.subjectExamples.push(label);
+            });
+        }
+
+        // Generate policy content HTML
+        function generatePolicyContent() {
+            const { institutionName, institutionType, policyComponents, toolGuidance, detailLevel, subjectExamples, primaryColor, secondaryColor } = formData;
+
+            const contentLibrary = {
+                'Introduction to AI in Education': `<p style="margin-bottom: 15px;">At ${institutionName}, we recognise that Artificial Intelligence (AI) is transforming the educational landscape. This policy outlines our approach to integrating AI technologies responsibly and effectively within our ${institutionType.toLowerCase()} environment.</p><p style="margin-bottom: 15px;">AI tools can enhance learning experiences, personalise education, and support both students and staff in achieving their goals. However, we must balance innovation with ethical considerations, ensuring that AI serves to augment human capabilities rather than replace human judgment and creativity.</p><p>This policy applies to all students, staff, and stakeholders within our institution and provides clear guidelines for the ethical, effective, and responsible use of AI technologies in educational contexts.</p>`,
+                'Benefits and Opportunities': `<p style="margin-bottom: 15px;">AI technologies offer numerous benefits for ${institutionType.toLowerCase()}, fundamentally transforming how we teach, learn, and operate. These opportunities are key to preparing our community for the future.</p><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 12px;"><strong>Personalised Learning:</strong> AI can analyse learning patterns, student performance data, and engagement levels to adapt to individual learning styles, paces, and preferences. This allows us to provide truly customised educational pathways and create bespoke learning content that helps students achieve their full potential. For example, AI can act as a personal tutor, offering targeted practice and immediate feedback on complex subjects, or it can provide adaptive quizzes that adjust difficulty based on a student's mastery of a topic.</li><li style="margin-bottom: 12px;"><strong>Efficient Assessment:</strong> Automated grading systems and intelligent feedback tools can provide timely, detailed responses to student work, especially for formative assessments. This frees up staff time from routine, administrative marking tasks, allowing them to focus on more meaningful, one-on-one interactions with students, mentoring, and fostering higher-order skills like critical thinking and complex problem-solving.</li><li style="margin-bottom: 12px;"><strong>Administrative Support:</strong> AI can streamline and optimise a wide range of administrative processes, from student enrolment and academic scheduling to resource management and financial data analysis. AI-powered tools can automate repetitive tasks, improve forecasting, and enhance data-driven decision-making, leading to greater operational efficiency across the institution. For example, an AI system could help predict student enrolment numbers for the following year based on historical data.</li><li style="margin-bottom: 12px;"><strong>Enhanced Accessibility:</strong> AI-powered tools are a powerful ally in our commitment to inclusivity. Technologies such as text-to-speech, language translation, and adaptive learning platforms can support students with diverse needs, including those with learning disabilities, visual impairments, or language barriers. This ensures all members of our community have equitable access to educational resources and the curriculum.</li><li style="margin-bottom: 12px;"><strong>Research and Development:</strong> Advanced analytics and data insights generated by AI can help inform institutional strategies, identify at-risk students early, and improve institutional effectiveness. Furthermore, AI tools enable new avenues of academic research, allowing for the analysis of vast datasets and the discovery of new patterns and insights across all disciplines, from humanities to the sciences.</li><li style="margin-bottom: 12px;"><strong>24/7 Support:</strong> AI chatbots and virtual assistants can provide students and staff with round-the-clock support for common queries, such as registration information, campus directions, and library resource availability. This provides continuous access to information and support beyond standard operating hours, enhancing the student experience.</li></ul>`,
+                'Risks and Challenges': `<p style="margin-bottom: 15px;">While the benefits of AI are significant, we acknowledge and commit to proactively managing the following risks and challenges associated with its use.</p><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 12px;"><strong>Data Privacy:</strong> The use of AI, particularly in a data-rich environment like an educational institution, introduces significant data privacy concerns. Protecting sensitive student and institutional data requires robust security measures and strict compliance with the UK's GDPR and the Data Protection Act 2018. We must ensure that unapproved or public AI models are not used to process confidential information, as these models may not guarantee data security or anonymisation.</li><li style="margin-bottom: 12px;"><strong>Bias and Fairness:</strong> AI systems are trained on vast datasets, and if this data contains historical or societal biases, the AI may perpetuate or even amplify these biases. This could potentially disadvantage certain student groups in areas like admissions, assessment, or other institutional processes. Regular auditing and monitoring of AI systems are essential to identify and mitigate bias, ensuring equitable treatment for all.</li><li style="margin-bottom: 12px;"><strong>Academic Integrity:</strong> The ease of generating high-quality content with AI poses significant challenges to traditional assessment methods and requires a new approach to evaluating authentic learning and understanding. This policy addresses these challenges by providing clear guidelines on what constitutes academic misconduct and how to properly attribute and cite the use of AI tools, reinforcing the value of original thought.</li><li style="margin-bottom: 12px;"><strong>Over-reliance:</strong> Excessive dependence on AI tools may diminish critical thinking skills, creativity, and independent problem-solving abilities. Students and staff must be mindful that AI is a tool to supplement, not replace, human cognitive effort. The policy encourages a balanced approach where human judgment remains paramount.</li><li style="margin-bottom: 12px;"><strong>Technical Limitations:</strong> AI systems have inherent limitations in accuracy, context understanding, and reliability. They can produce "hallucinations" (factually incorrect information) and may struggle with nuance, humour, or highly specialised topics. Users must understand these limitations and recognise that AI outputs are a starting point, not a definitive final product. Verification through reliable, independent sources is always required.</li><li style="margin-bottom: 12px;"><strong>Digital Divide:</strong> Unequal access to AI technologies, whether due to socioeconomic factors, geographic location, or disability, may exacerbate existing educational inequalities among students. We are committed to ensuring that AI tool requirements do not create additional barriers and that equitable access is a priority.</li></ul>`,
+                'Inclusivity and Accessibility': `<p style="margin-bottom: 15px;">${institutionName} is committed to ensuring that AI technologies enhance rather than hinder inclusivity and accessibility. Our goal is to leverage AI to create a more equitable and supportive learning environment for all.</p><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 12px;"><strong>Universal Design:</strong> All AI tools and implementations must be vetted against and follow universal design principles. This ensures that the technologies we adopt are inherently usable for students with diverse abilities and backgrounds, without the need for significant modifications or workarounds.</li><li style="margin-bottom: 12px;"><strong>Language Support:</strong> Our AI systems should accommodate multiple languages and support students with varying levels of English proficiency. This includes providing translation capabilities, language practice tools, and culturally sensitive content to support a diverse student body.</li><li style="margin-bottom: 12px;"><strong>Assistive Technologies:</strong> We will actively integrate and support AI-powered assistive technologies, such as screen readers, speech recognition, and predictive text, to provide comprehensive support for students with disabilities. Access to these tools will be streamlined and communicated clearly to all students via established support channels.</li><li style="margin-bottom: 12px;"><strong>Socioeconomic Considerations:</strong> We will ensure that the requirements for AI tools, including software subscriptions or hardware, do not create additional financial barriers for students. The institution will provide alternative access methods and resources, such as on-campus computer labs with licensed software, where needed to maintain equity.</li><li style="margin-bottom: 12px;"><strong>Cultural Sensitivity:</strong> AI implementations must be culturally aware and avoid reinforcing stereotypes or cultural biases. We will prioritise AI tools that can be customised to reflect our diverse community and will provide training on how to identify and mitigate culturally insensitive outputs.</li></ul>`,
+                'Prompt Engineering Guide': `<p style="margin-bottom: 15px;">Effective communication with AI requires skilled prompt engineering. This is the art of crafting specific, clear, and contextual instructions to guide an AI model to produce a desired output.</p><h4 style="color: ${secondaryColor}; margin-top: 20px; margin-bottom: 10px;">Good Prompt Principles:</h4><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;"><strong>Be Specific and Clear:</strong> State your requirements precisely. Instead of "Write an essay," a better prompt is "Draft an introduction paragraph for a university-level essay on the economic impacts of the Industrial Revolution."</li><li style="margin-bottom: 8px;"><strong>Provide Context:</strong> Give the AI necessary background information, such as the target audience (e.g., first-year undergraduate students), the specific academic discipline (e.g., economic history), or relevant data points.</li><li style="margin-bottom: 8px;"><strong>Specify Format and Style:</strong> Clearly state the desired format (e.g., bullet points, a formal report), length (e.g., 500 words, one paragraph), and style (e.g., academic, conversational, journalistic).</li><li style="margin-bottom: 8px;"><strong>Include Examples:</strong> Providing a sample of the type of output you are looking for can significantly improve the quality of the AI's response.</li><li style="margin-bottom: 8px;"><strong>Ask for Reasoning:</strong> When appropriate, ask the AI to "think step by step" or "explain your reasoning." This can help you verify the logic and identify potential errors.</li></ul><p style="margin-top: 15px;"><strong>Example - Poor Prompt:</strong> "Write about climate change"</p><p style="margin-top: 5px; margin-bottom: 20px;"><strong>Example - Good Prompt:</strong> "Write a 500-word explanation of the impacts of climate change on UK agriculture for a Level 2 college student. The explanation should be in a clear, accessible tone, include three specific examples of how it affects crop yields, and suggest a simple graph to illustrate the data."</p><h4 style="color: ${secondaryColor}; margin-top: 20px; margin-bottom: 10px;">Safety Guidelines:</h4><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;"><strong>Avoid Harmful Prompts:</strong> Do not submit prompts that could generate harmful, biased, or inappropriate content, including hate speech, misinformation, or content that violates our institutional code of conduct.</li><li style="margin-bottom: 8px;"><strong>Protect Confidential Information:</strong> Never share personal or confidential information, including student data, proprietary research, or sensitive institutional details, with any AI tool not specifically approved and vetted by the institution.</li><li style="margin-bottom: 8px;"><strong>Verify Information:</strong> Always verify AI-generated information through reliable, authoritative sources. AI models can produce inaccurate or "hallucinated" content.</li><li style="margin-bottom: 8px;"><strong>Be Transparent:</strong> Be transparent about AI assistance in your work, both in academic submissions and professional tasks.</li></ul>`,
+                'Implementation Guidelines': `<p style="margin-bottom: 15px;">The following guidelines govern the ethical and practical use of AI at ${institutionName}.</p><ol style="margin-left: 20px; padding-left: 10px;"><li style="margin-bottom: 12px;"><strong>Transparency:</strong> All AI use in academic and professional contexts must be disclosed and documented appropriately. Students and staff should clearly and explicitly indicate when and how AI tools have been used to assist in the creation of a deliverable. This includes acknowledging AI as a source of ideas, text generation, or data analysis.</li><li style="margin-bottom: 12px;"><strong>Educational Purpose:</strong> AI tools are to be used to enhance and support learning outcomes and educational experiences, not to bypass or replace fundamental learning processes. The use of AI should promote critical thinking and engagement with the subject matter, not simply automate the completion of assignments.</li><li style="margin-bottom: 12px;"><strong>Human Oversight:</strong> Final decisions, assessments, and judgements must remain with qualified human staff. AI should serve as an assistive tool to inform, not replace, professional judgement. In all cases, humans are ultimately responsible and accountable for the decisions made and the work produced.</li><li style="margin-bottom: 12px;"><strong>Data Protection:</strong> All AI tool use must comply with GDPR, institutional data policies, and relevant privacy regulations. Users are responsible for ensuring that no sensitive, confidential, or personally identifiable information (PII) is entered into unapproved or public AI models.</li><li style="margin-bottom: 12px;"><strong>Continuous Evaluation:</strong> The institution will conduct regular assessments of AI tool effectiveness, impact, and appropriateness. This evaluation will consider pedagogical benefits, ethical implications, security risks, and user feedback, with adjustments to approved tools and policies made as necessary.</li><li style="margin-bottom: 12px;"><strong>Training Requirements:</strong> Staff and students must receive appropriate training on AI literacy, ethical considerations, and practical applications before using AI tools in educational contexts. This training will ensure that all users understand the policy and can leverage AI responsibly.</li></ol>`,
+                'Assessment and Referencing': `<p style="margin-bottom: 15px;">Students and staff must adhere to the following standards regarding the use of AI in assessments.</p><h4 style="color: ${secondaryColor}; margin-top: 20px; margin-bottom: 10px;">Declaration Requirements:</h4><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;"><strong>Mandatory Declaration:</strong> AI assistance must be declared in all submitted academic work, whether it is for brainstorming, drafting, or editing.</li><li style="margin-bottom: 8px;"><strong>Specify Tool and Purpose:</strong> The declaration must specify which AI tools were used (e.g., ChatGPT, Claude, Gemini) and for what specific purpose (e.g., "for idea generation on the essay topic," "for grammar and syntax checks," "to summarise a research paper").</li><li style="margin-bottom: 8px;"><strong>Describe Extent:</strong> The declaration should describe the extent of AI assistance received, providing a clear and honest account of its role in the work.</li></ul><h4 style="color: ${secondaryColor}; margin-top: 20px; margin-bottom: 10px;">Academic Integrity Standards:</h4><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;"><strong>Demonstrate Understanding:</strong> Students must be able to demonstrate a full and independent understanding of any content that was generated or assisted by AI.</li><li style="margin-bottom: 8px;"><strong>No Direct Copying:</strong> Direct copying from AI outputs without proper attribution constitutes academic misconduct, equivalent to plagiarism. AI tools should supplement, not replace, critical thinking and original analysis.</li><li style="margin-bottom: 8px;"><strong>Final Work is Your Own:</strong> The final submitted work must represent the student's own understanding, insights, and critical analysis, even if AI was used as a tool in the process.</li></ul><p style="margin-top: 20px;"><strong>Referencing AI Sources:</strong> When referencing AI assistance in an assignment, use the following format: <em>This work was assisted by [AI Tool Name] on [Date] for [Purpose], as declared in the appendix.</em></p><p style="margin-top: 20px;"><strong>Assessment Design:</strong> Staff should design assessments that appropriately incorporate or restrict AI use. Clear and explicit guidelines must be provided to students for each assignment, outlining what is permitted and what is prohibited. This may include designing assessments that require in-person demonstration, live presentations, or reflection on the AI-assisted process.</p>`,
+                'Staff Training Resources': `<p style="margin-bottom: 15px;">Staff training is critical for the effective and ethical integration of AI into the curriculum.</p><h4 style="color: ${secondaryColor}; margin-top: 20px; margin-bottom: 10px;">Core Training Modules:</h4><p><strong>AI Literacy Foundation:</strong></p><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;">Module 1: AI Fundamentals: Understanding what AI is, its core capabilities (e.g., machine learning, natural language processing), and its current limitations.</li><li style="margin-bottom: 8px;">Module 2: Ethical AI: Exploring key ethical considerations, including bias, fairness, transparency, and accountability.</li><li style="margin-bottom: 8px;">Module 3: Privacy & Data: A deep dive into data protection awareness, including compliance with UK GDPR and institutional policies.</li></ul><p style="margin-top: 15px;"><strong>Practical Application Training:</strong></p><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;">Module 1: Hands-on with Tools: Practical, hands-on experience with institution-approved AI tools to understand their features and functionalities.</li><li style="margin-bottom: 8px;">Module 2: Curriculum Integration: Strategies for integrating AI into lesson planning, differentiated content creation, and classroom activities.</li><li style="margin-bottom: 8px;">Module 3: Assessment Design: Workshops on designing assessments that appropriately incorporate or restrict AI use, focusing on fostering authentic learning.</li></ul><p style="margin-top: 15px;"><strong>Student Support Training:</strong></p><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;">Module 1: Guiding Students: Training on how to effectively guide students in using AI tools responsibly and ethically.</li><li style="margin-bottom: 8px;">Module 2: Identifying AI Misuse: Practical guidance and tools for identifying potential AI misuse in student work.</li><li style="margin-bottom: 8px;">Module 3: Supporting Diverse Learners: How to leverage AI tools to support students with different learning styles and accessibility needs.</li></ul><p style="margin-top: 15px;"><strong>Ongoing Development:</strong></p><ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;">Regular Updates: Provide regular updates on new AI developments, changes to tools, and evolving best practices.</li><li style="margin-bottom: 8px;">Peer Learning: Establish a community of practice for peer learning, sharing experiences, and problem-solving.</li><li style="margin-bottom: 8px;">Expert Consultations: Provide access to expert consultations and resources for specific AI-related questions.</li></ul><p style="margin-top: 20px;">Training will be delivered through a mix of online modules, interactive workshop sessions, and peer mentoring to ensure a comprehensive and practical learning experience.</p>`
+            };
+
+            const toolGuidanceContentLibrary = {
+                'Large Language Models (e.g., ChatGPT, Claude, Gemini)': `<ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;"><strong>Appropriate for:</strong> Brainstorming ideas for an essay, summarising a long article, drafting an outline, explaining a complex concept, generating examples, or practising language skills.</li><li style="margin-bottom: 8px;"><strong>Inappropriate for:</strong> Completing assignments in their entirety, generating academic arguments without human input, making final decisions, or providing medical, legal, or other professional advice.</li><li style="margin-bottom: 8px;"><strong>Considerations:</strong> Always verify factual information with reliable sources. Remember that these models can "hallucinate" information and may not be up-to-date. The work must maintain academic integrity and be a representation of your own understanding.</li></ul>`,
+                'Educational AI Platforms': `<ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;"><strong>Usage:</strong> These platforms are specifically designed for educational use and may have enhanced safety features, vetted content, and data privacy agreements with the institution.</li><li style="margin-bottom: 8px;"><strong>Check Approved Lists:</strong> Always check the institution's list of approved and licensed tools before use.</li><li style="margin-bottom: 8px;"><strong>Compliance:</strong> Ensure that your use of these tools complies with the institution's data handling standards and UK GDPR regulations.</li></ul>`,
+                'AI-Powered Research Tools': `<ul style="margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 8px;"><strong>Usage:</strong> These tools can be highly effective for tasks such as performing a literature review, organising large datasets, identifying key themes in qualitative data, and generating visual representations of data.</li><li style="margin-bottom: 8px;"><strong>Critical Evaluation:</strong> Maintain critical evaluation of all sources and findings. Do not assume the AI's analysis is flawless.</li><li style="margin-bottom: 8px;"><strong>Limitations:</strong> Understand the scope and limitations of the tool's research capabilities. Some tools may be excellent for quantitative analysis but poor for nuanced qualitative interpretation.</li></ul>`
+            };
+            
+            let policyHTML = `
+                <div style="font-family: 'Manrope', sans-serif; line-height: 1.6;">
+                    <div style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid ${primaryColor}; padding-bottom: 20px;">
+                        ${logoURL ? `<img src="${logoURL}" alt="Institution Logo" style="max-height: 80px; margin-bottom: 20px;">` : ''}
+                        <h1 style="color: #282E5F; margin-bottom: 10px; font-size: 2.2em;">${institutionName}</h1>
+                        <h2 style="color: ${secondaryColor}; font-size: 1.5em; font-weight: 500;">Artificial Intelligence Policy</h2>
+                    </div>
+            `;
+            
+            let sectionCounter = 1;
+            policyComponents.forEach(componentName => {
+                if (contentLibrary[componentName]) {
+                    policyHTML += `
+                        <section style="margin-bottom: 30px;">
+                            <h3 style="color: #282E5F; border-left: 4px solid ${primaryColor}; padding-left: 15px; margin-bottom: 15px; font-size: 1.3em;">${sectionCounter++}. ${componentName}</h3>
+                            ${contentLibrary[componentName]}
+                        </section>
+                    `;
+                }
+            });
+
+            if (toolGuidance.length > 0) {
+                 policyHTML += `
+                    <section style="margin-bottom: 30px;">
+                        <h3 style="color: #282E5F; border-left: 4px solid ${primaryColor}; padding-left: 15px; margin-bottom: 15px; font-size: 1.3em;">${sectionCounter++}. Tool-Specific Guidance</h3>
+                        <p style="margin-bottom: 15px;">This section provides specific guidance for the most common categories of AI tools.</p>
+                `;
+                toolGuidance.forEach(toolName => {
+                    if (toolGuidanceContentLibrary[toolName]) {
+                         policyHTML += `<div style="margin-bottom: 15px;"><h4 style="color: ${secondaryColor}; margin-bottom: 8px;">${toolName}</h4>${toolGuidanceContentLibrary[toolName]}</div>`;
+                    }
+                });
+                policyHTML += `</section>`;
+            }
+
+            if (subjectExamples.length > 0) {
+                policyHTML += `
+                    <section style="margin-bottom: 30px;">
+                        <h3 style="color: #282E5F; border-left: 4px solid ${primaryColor}; padding-left: 15px; margin-bottom: 15px; font-size: 1.3em;">${sectionCounter++}. Subject-Specific Examples</h3>
+                        <p style="margin-bottom: 15px;">The following examples demonstrate appropriate AI use in our key subject areas:</p>
+                `;
+                
+                subjectExamples.forEach(subject => {
+                    let examples = '';
+                    switch(subject) {
+                        case 'Health & Social Care': examples = `<ul style="margin-top: 8px; margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 5px;"><strong>Virtual patient simulations:</strong> Students can practice diagnostic and care techniques with realistic virtual patients, gaining experience without risk.</li><li style="margin-bottom: 5px;"><strong>AI-powered case study analysis:</strong> Tools can help students develop clinical reasoning by analysing and summarising complex medical histories and case studies.</li><li style="margin-bottom: 5px;"><strong>Automated scheduling:</strong> Students can train on automated scheduling and resource management systems to understand their role in care coordination.</li><li style="margin-bottom: 5px;"><strong>Personalised learning pathways:</strong> AI can create customised learning plans for complex care procedures based on individual student progress.</li><li style="margin-bottom: 5px;"><strong>Data analysis:</strong> Students can analyse anonymised patient data to understand health trends and public health challenges.</li></ul>`; break;
+                        case 'Digital & IT': examples = `<ul style="margin-top: 8px; margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 5px;"><strong>Code review and debugging:</strong> AI can assist with code review and debugging, helping students identify and correct errors more efficiently.</li><li style="margin-bottom: 5px;"><strong>Automated testing:</strong> Students can use AI to set up and manage automated testing environments for software engineering projects.</li><li style="margin-bottom: 5px;"><strong>AI-powered development tools:</strong> Using AI in software engineering projects for tasks like code completion and refactoring.</li><li style="margin-bottom: 5px;"><strong>Cybersecurity threat simulation:</strong> AI can be used to simulate cybersecurity threats and analyse system vulnerabilities.</li><li style="margin-bottom: 5px;"><strong>Data analysis and visualisation:</strong> Students can be trained on AI tools for advanced data analysis and visualisation.</li></ul>`; break;
+                        case 'Business & Administration': examples = `<ul style="margin-top: 8px; margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 5px;"><strong>Market research and analysis simulation:</strong> AI can simulate market research scenarios and analyse vast datasets to inform business strategies.</li><li style="margin-bottom: 5px;"><strong>Automated report generation:</strong> Students can learn to use AI for automated report generation and data interpretation, streamlining administrative tasks.</li><li style="margin-bottom: 5px;"><strong>Customer service chatbot development:</strong> Students can develop projects to create and train customer service chatbots.</li><li style="margin-bottom: 5px;"><strong>Financial forecasting:</strong> AI-powered tools can be used for financial forecasting and planning exercises.</li><li style="margin-bottom: 5px;"><strong>Supply chain optimisation:</strong> Students can model and analyse supply chain optimisation using AI tools.</li></ul>`; break;
+                        case 'Engineering & Construction': examples = `<ul style="margin-top: 8px; margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 5px;"><strong>Computer-aided design (CAD) optimisation:</strong> AI can be used to optimise and automate aspects of CAD designs.</li><li style="margin-bottom: 5px;"><strong>Structural analysis:</strong> Students can use AI to run complex structural analysis and simulation software.</li><li style="margin-bottom: 5px;"><strong>Project management:</strong> AI-powered tools can assist with project management and resource allocation.</li><li style="margin-bottom: 5px;"><strong>Safety monitoring:</strong> AI systems can be used to simulate safety monitoring and risk assessment on a construction site.</li><li style="margin-bottom: 5px;"><strong>Sustainable design:</strong> AI can help optimise sustainable building designs by analysing environmental data.</li></ul>`; break;
+                        case 'Creative Arts & Media': examples = `<ul style="margin-top: 8px; margin-left: 20px; padding-left: 10px; list-style-type: disc;"><li style="margin-bottom: 5px;"><strong>AI-assisted design:</strong> Students can use AI as a creative partner for graphic and digital art, generating ideas and mockups.</li><li style="margin-bottom: 5px;"><strong>Automated video editing:</strong> AI can assist with video editing and post-production tasks.</li><li style="margin-bottom: 5px;"><strong>Music composition:</strong> AI tools can be used for music composition and audio engineering support.</li><li style="margin-bottom: 5px;"><strong>Creative writing:</strong> AI can serve as a brainstorming tool for creative writing and content generation.</li><li style="margin-bottom: 5px;"><strong>Portfolio enhancement:</strong> Students can use AI to enhance their portfolios and presentations.</li></ul>`; break;
+                    }
+                    policyHTML += `<div style="margin-bottom: 15px; padding: 15px; background: #f7fafc; border-radius: 6px;"><h4 style="color: ${secondaryColor}; margin-bottom: 8px;">${subject}</h4>${examples}</div>`;
+                });
+                policyHTML += `</section>`;
+            }
+            
+            policyHTML += `<section style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 0.9em; color: #718096;"><p>This policy will be reviewed annually to ensure it remains current. All staff and students are expected to familiarise themselves with these guidelines.</p><p><strong>Policy Level:</strong> ${detailLevel}</p><p><strong>Last Updated:</strong> ${new Date().toLocaleDateString()}</p></section></div>`;
+            return policyHTML;
+        }
+        
+        function downloadPolicy() {
+            if (!validateForm()) {
+                return;
+            }
+            const institutionName = formData.institutionName.trim().replace(/[^a-z0-9]/gi, '_');
+            const filename = `AI_Policy_${institutionName || 'Generated'}.doc`;
+            
+            const content = document.getElementById('previewContent').innerHTML;
+            
+            // Create a full HTML structure that Word can interpret better
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' "+
+                           "xmlns:w='urn:schemas-microsoft-com:office:word' "+
+                           "xmlns='http://www.w3.org/TR/REC-html40'>"+
+                           "<head><meta charset='utf-8'><title>AI Policy</title></head><body>";
+            const footer = "</body></html>";
+            const sourceHTML = header + content + footer;
+
+            const blob = new Blob(['\ufeff', sourceHTML], {
+                type: 'application/msword'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const downloadLink = document.createElement("a");
+            document.body.appendChild(downloadLink);
+            downloadLink.href = url;
+            downloadLink.download = filename;
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(url);
+        }
+
+        // Final generation function
+        function generatePolicy() {
+            if (!validateForm()) {
+                const firstError = document.querySelector('.error');
+                if(firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+            updatePreview();
+            document.getElementById('previewPanel').classList.add('active');
+            document.querySelector('.progress-fill').style.width = '100%';
+        }
+        
+        // Previous step function (placeholder)
+        function previousStep() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Assign IDs for easier selection
+            document.querySelectorAll('.section-card')[1].querySelector('.option-grid').id = 'step-2-institution-type';
+            document.querySelectorAll('.section-card')[2].querySelector('.checkbox-group').id = 'step-3-policy-components';
+            document.querySelectorAll('.section-card')[3].querySelector('.checkbox-group').id = 'step-4-tool-guidance';
+            const step5 = document.querySelectorAll('.section-card')[4];
+            step5.querySelector('.option-grid').id = 'step-5-detail-level';
+            step5.querySelector('.checkbox-group').id = 'step-5-subjects';
+
+            const triggerElements = document.querySelectorAll('.input-field, input[type="checkbox"], .color-input');
+            triggerElements.forEach(el => {
+                el.addEventListener('input', updatePreview);
+                el.addEventListener('change', updatePreview);
+            });
+            
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    this.parentElement.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    updatePreview();
+                });
+            });
+
+            document.getElementById('institutionName').addEventListener('input', () => {
+                 if (document.getElementById('institutionName').value.trim()) {
+                    document.getElementById('institutionName').classList.remove('error');
+                    document.getElementById('institutionNameError').classList.remove('show');
+                }
+                 updatePreview();
+            });
+        
+            document.getElementById('logoUpload').addEventListener('change', function() {
+                const file = this.files[0];
+                const label = document.getElementById('logoUploadLabel');
+                if (file) {
+                    if (file.size > 10 * 1024 * 1024 || !file.type.startsWith('image/')) {
+                         this.value = ''; logoURL = null; updatePreview(); return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        logoURL = e.target.result;
+                        label.innerHTML = `<div><p style="color: #36BCE6; font-weight: 500;">Logo: ${file.name}</p><p style="font-size: 0.8em; color: #718096;">Click to change</p></div>`;
+                        label.style.borderColor = '#36BCE6';
+                        label.style.backgroundColor = '#f0fbff';
+                        updatePreview();
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            const logoUploadLabel = document.getElementById('logoUploadLabel');
+            logoUploadLabel.addEventListener('dragover', e => { e.preventDefault(); logoUploadLabel.style.backgroundColor = '#f0fbff'; });
+            logoUploadLabel.addEventListener('dragleave', e => { e.preventDefault(); logoUploadLabel.style.backgroundColor = '#f7fafc'; });
+            logoUploadLabel.addEventListener('drop', e => {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    document.getElementById('logoUpload').files = files;
+                    document.getElementById('logoUpload').dispatchEvent(new Event('change'));
+                }
+            });
+
+            document.getElementById('downloadBtn').addEventListener('click', downloadPolicy);
+
+            // Initial preview generation
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
